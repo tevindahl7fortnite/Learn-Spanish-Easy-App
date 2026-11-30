@@ -1,0 +1,174 @@
+/* Expressions are CSS shapes so they stay crisp and lightweight on phones. */
+.hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-twinkle { position: absolute; color: #a781ef; opacity: .82; }
+.hero-twinkle.one { right: 8%; top: 12%; color: #a276ed; }
+.hero-twinkle.two { right: 34%; top: 16%; color: #9a70d4; }
+.hero-twinkle.three { right: 43%; top: 52%; color: #b08224; }
+.hero-twinkle.two .icon { width: 16px; height: 16px; }
+.hero-twinkle.three .icon { width: 13px; height: 13px; }
+.hero-twinkle .icon { fill: currentColor; stroke: none; }
+.hero-copy { position: relative; z-index: 1; }
+.hero-copy h2 { color: #2b1b52; }
+.prompt-head, .listen-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.listen-title { justify-content: flex-start; }
+.listen-title .step-summary { margin: 5px 0 15px; }
+
+.buddy {
+  --size: 56px;
+  --face: #ede4ff;
+  --edge: #b79aea;
+  --expression: #513093;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * .85);
+  border: 2px solid var(--edge);
+  border-radius: 46% 44% 42% 40%;
+  background: var(--face);
+  color: var(--expression);
+  box-shadow: inset 0 -3px #55418413, 0 3px 0 #38275016;
+}
+.buddy::after {
+  position: absolute;
+  z-index: -1;
+  bottom: -7%;
+  left: 18%;
+  width: 22%;
+  height: 26%;
+  border: solid var(--edge);
+  border-width: 0 0 2px 2px;
+  border-radius: 0 30% 0 35%;
+  transform: skew(-22deg, -16deg);
+  background: var(--face);
+  content: '';
+}
+.buddy-face { position: absolute; inset: 0; }
+.buddy-face i { position: absolute; top: 29%; width: 10%; height: 17%; border-radius: 50%; background: currentColor; }
+.buddy-face i:first-child { left: 30%; }
+.buddy-face i:nth-child(2) { right: 30%; }
+.buddy-face b { position: absolute; width: 22%; height: 19%; left: 39%; top: 48%; border-bottom: 2px solid currentColor; border-radius: 50%; }
+.buddy-face::before, .buddy-face::after { position: absolute; top: 55%; width: 13%; height: 7%; border-radius: 50%; background: #e78fc6; opacity: .78; content: ''; }
+.buddy-face::before { left: 16%; }
+.buddy-face::after { right: 16%; }
+.listening { --face: #e5f1ff; --edge: #9cbbf0; --expression: #315383; }
+.listening .buddy-face b { top: 51%; width: 15%; height: 18%; left: 42.5%; background: currentColor; border: 0; }
+.cheering { --face: #daf5e7; --edge: #8bcdaa; --expression: #205e43; }
+.encouraging { --face: #ffecd1; --edge: #e9bd86; --expression: #75451a; }
+.cheering .buddy-face b, .victory .buddy-face b { border: 0; border-radius: 18% 18% 55% 55%; height: 25%; top: 50%; background: currentColor; }
+.cheering .buddy-face i, .victory .buddy-face i { height: 11%; border-radius: 50% 50% 12% 12%; border-top: 2px solid currentColor; background: transparent; }
+.feedback { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.feedback .buddy { --size: 42px; margin-right: 1px; }
+.feedback p { font-size: .89rem; line-height: 1.35; margin-top: 3px; font-weight: 600; }
+.feedback .sound { color: inherit; background: #ffffffa6; }
+.choice.answer-right { box-shadow: inset 4px 0 0 #55a778; }
+.choice.answer-wrong { box-shadow: inset 4px 0 0 #cc865f; }
+.sound-wave { display: none; gap: 3px; align-items: center; justify-content: center; width: 24px; height: 24px; }
+.sound-wave i { width: 3px; height: 15px; border-radius: 3px; background: currentColor; }
+.sound-wave i:first-child, .sound-wave i:last-child { height: 10px; }
+.is-speaking.sound > .icon { display: none; }
+.is-speaking.sound > .sound-wave { display: inline-flex; }
+.is-speaking { outline: 2px solid #a181e5; outline-offset: 2px; }
+.roleplay-cue { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 13px 16px; border: 1px solid #dacbef; border-radius: 15px 15px 15px 4px; margin-top: 14px; background: #f8f3ff; }
+.roleplay-cue strong { display: block; margin-top: 4px; }
+.roleplay-cue summary { cursor: pointer; color: var(--purple); font-size: .9rem; font-weight: 800; padding: 8px 0 5px; }
+.roleplay-cue details p { font-size: .9rem; }
+.roleplay-cue .sound { margin: 2px 0; }
+.celebration { position: relative; isolation: isolate; display: grid; place-items: center; margin: 11px auto 20px; width: 105px; height: 94px; }
+.victory { --size: 93px; --face: #ffe6a3; --edge: #ddb766; --expression: #785017; }
+.confetti { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.confetti i { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; background: var(--color); border-radius: 3px; }
+.confetti i:nth-child(3n) { height: 8px; border-radius: 50%; }
+.flashcard { background: linear-gradient(132deg, #fff 20%, #fbf7ff 100%); border-color: #ded2f2; }
+.flashcard-revealed .review-word { padding: 16px; border-radius: 15px; background: #eee5ff; }
+.motion-setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; min-height: 44px; }
+.motion-setting strong { display: block; }
+.motion-setting small { font-size: .88rem; }
+.motion-setting input { accent-color: var(--purple); flex: 0 0 auto; width: 23px; height: 23px; margin: 4px; cursor: pointer; }
+
+@media (max-width: 730px) {
+  .hero-twinkle.one { right: 8%; top: 34%; }
+  .hero-twinkle.two { right: 25%; top: 42%; }
+  .hero-twinkle.three { right: 39%; top: 64%; }
+  .hero-twinkle.one .icon { width: 17px; height: 17px; }
+  .hero-twinkle.three .icon { width: 9px; height: 9px; }
+  .buddy { --size: 48px; }
+  .victory { --size: 83px; }
+  .feedback { gap: 8px; padding: 10px; }
+  .feedback .buddy { --size: 34px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .scene-enter { animation: scene-in 300ms cubic-bezier(.2,.8,.2,1) both; }
+  :root:not(.reduce-motion) .hero img { transform-origin: bottom center; animation: hero-sway 4.4s ease-in-out 3; }
+  :root:not(.reduce-motion) .hero-twinkle { animation: twinkle 2.8s ease-in-out 4; }
+  :root:not(.reduce-motion) .hero-twinkle.two { animation-delay: .4s; }
+  :root:not(.reduce-motion) .hero-twinkle.three { animation-delay: .85s; }
+  :root:not(.reduce-motion) .meter > div { transform-origin: left; animation: fill-meter 550ms cubic-bezier(.2,.75,.2,1) both; }
+  :root:not(.reduce-motion) .buddy-face i { transform-origin: center; animation: buddy-blink 3.4s ease-in-out 3; }
+  :root:not(.reduce-motion) .feedback-pop { animation: feedback-in 300ms cubic-bezier(.16,.95,.4,1.04) both; }
+  :root:not(.reduce-motion) .feedback-pop .buddy { animation: buddy-pop 420ms cubic-bezier(.25,.8,.4,1) both; }
+  :root:not(.reduce-motion) .is-speaking .sound-wave i { animation: talk-wave 420ms ease-in-out alternate infinite; }
+  :root:not(.reduce-motion) .is-speaking .sound-wave i:nth-child(2) { animation-delay: -240ms; }
+  :root:not(.reduce-motion) .is-speaking .sound-wave i:nth-child(3) { animation-delay: -120ms; }
+  :root:not(.reduce-motion) .flashcard-revealed { animation: reveal-card 430ms cubic-bezier(.22,.72,.33,1) both; }
+  :root:not(.reduce-motion) .confetti { display: block; }
+  :root:not(.reduce-motion) .confetti i { animation: confetti-out 760ms cubic-bezier(.15,.62,.35,1) both; }
+  :root:not(.reduce-motion) .confetti + .victory { animation: buddy-pop 570ms cubic-bezier(.22,.72,.33,1) both; }
+  :root:not(.reduce-motion) .quick-card, :root:not(.reduce-motion) .course-row, :root:not(.reduce-motion) .lesson-link, :root:not(.reduce-motion) .button, :root:not(.reduce-motion) .sound, :root:not(.reduce-motion) .choice { transition: transform 170ms ease-out, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+  :root:not(.reduce-motion) .button:active, :root:not(.reduce-motion) .sound:active, :root:not(.reduce-motion) .choice:not(:disabled):active { transform: scale(.97); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .quick-card:hover, :root:not(.reduce-motion) .course-row:hover, :root:not(.reduce-motion) .lesson-link:hover { transform: translateY(-3px); box-shadow: 0 7px 18px #4a2e7415; }
+}
+
+@keyframes scene-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hero-sway {
+  0%, 100% { transform: rotate(0); }
+  44% { transform: translateY(-4px) rotate(-1.8deg); }
+  70% { transform: translateY(-3px) rotate(1.1deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .82; transform: scale(1) rotate(0); }
+  45% { opacity: .4; transform: scale(.62) rotate(-24deg); }
+  70% { opacity: 1; transform: scale(1.21) rotate(12deg); }
+}
+@keyframes fill-meter {
+  from { transform: scaleX(var(--from)); }
+  to { transform: scaleX(1); }
+}
+@keyframes buddy-blink {
+  0%, 60%, 69%, 100% { transform: scaleY(1); }
+  64% { transform: scaleY(.12); }
+}
+@keyframes buddy-pop {
+  0% { transform: translateY(6px) scale(.82,.9); }
+  48% { transform: translateY(-7px) scale(1.12,.94) rotate(-6deg); }
+  75% { transform: translateY(0) scale(.95,1.05) rotate(3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes feedback-in {
+  from { opacity: .55; transform: translateY(7px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes talk-wave {
+  from { transform: scaleY(.4); }
+  to { transform: scaleY(1.13); }
+}
+@keyframes reveal-card {
+  0% { opacity: .62; transform: perspective(750px) rotateX(-13deg) translateY(5px); }
+  54% { opacity: 1; transform: perspective(750px) rotateX(4deg); }
+  100% { opacity: 1; transform: perspective(750px) rotateX(0); }
+}
+@keyframes confetti-out {
+  0% { opacity: 0; transform: translate(0,0) scale(.38); }
+  14% { opacity: 1; }
+  72% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(.76); }
+}
