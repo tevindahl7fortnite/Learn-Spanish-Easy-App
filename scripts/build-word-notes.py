@@ -67,7 +67,7 @@ def main():
         tokens = [labels(token) for token in document if not token.is_punct and not token.is_space]
         rows.append(f'  {json.dumps(phrase, ensure_ascii=False)}: {json.dumps(tokens, ensure_ascii=False, separators=(",", ":"))}')
     banner = '// Generated with scripts/build-word-notes.py from the course examples.\n'
-    (ROOT / 'dist/word-labels.js').write_text(banner + 'export const wordLabels = {\n' + ',\n'.join(rows) + '\n};\n', encoding='utf-8')
+    (ROOT / 'docs/word-labels.js').write_text(banner + 'export const wordLabels = {\n' + ',\n'.join(rows) + '\n};\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
