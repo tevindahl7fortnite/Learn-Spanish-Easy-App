@@ -1,17 +1,5 @@
 /* Expressions are CSS shapes so they stay crisp and lightweight on phones. */
-.hero-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.hero-twinkle { position: absolute; color: #a781ef; opacity: .82; }
-.hero-twinkle.one { right: 8%; top: 12%; color: #a276ed; }
-.hero-twinkle.two { right: 34%; top: 16%; color: #9a70d4; }
-.hero-twinkle.three { right: 43%; top: 52%; color: #b08224; }
-.hero-twinkle.two .icon { width: 16px; height: 16px; }
-.hero-twinkle.three .icon { width: 13px; height: 13px; }
-.hero-twinkle .icon { fill: currentColor; stroke: none; }
-.hero-copy { position: relative; z-index: 1; }
-.hero-copy h2 { color: #2b1b52; }
-.prompt-head, .listen-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.listen-title { justify-content: flex-start; }
-.listen-title .step-summary { margin: 5px 0 15px; }
+.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 
 .buddy {
   --size: 56px;
@@ -89,11 +77,6 @@
 .motion-setting input { accent-color: var(--purple); flex: 0 0 auto; width: 23px; height: 23px; margin: 4px; cursor: pointer; }
 
 @media (max-width: 730px) {
-  .hero-twinkle.one { right: 8%; top: 34%; }
-  .hero-twinkle.two { right: 25%; top: 42%; }
-  .hero-twinkle.three { right: 39%; top: 64%; }
-  .hero-twinkle.one .icon { width: 17px; height: 17px; }
-  .hero-twinkle.three .icon { width: 9px; height: 9px; }
   .buddy { --size: 48px; }
   .victory { --size: 83px; }
   .feedback { gap: 8px; padding: 10px; }
@@ -102,10 +85,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.reduce-motion) .scene-enter { animation: scene-in 300ms cubic-bezier(.2,.8,.2,1) both; }
-  :root:not(.reduce-motion) .hero img { transform-origin: bottom center; animation: hero-sway 4.4s ease-in-out 3; }
-  :root:not(.reduce-motion) .hero-twinkle { animation: twinkle 2.8s ease-in-out 4; }
-  :root:not(.reduce-motion) .hero-twinkle.two { animation-delay: .4s; }
-  :root:not(.reduce-motion) .hero-twinkle.three { animation-delay: .85s; }
+  :root:not(.reduce-motion) .today-art img { animation: illustration-in 650ms cubic-bezier(.2,.8,.2,1) both; }
+  :root:not(.reduce-motion) .today-sparkle { animation: twinkle 1.5s ease-in-out 2; }
+  :root:not(.reduce-motion) .coach-portrait { animation: buddy-pop 500ms ease-out both; }
+  :root:not(.reduce-motion) .today-shortcuts .quick-card:active .tile-icon { animation: buddy-pop 320ms ease-out; }
   :root:not(.reduce-motion) .meter > div { transform-origin: left; animation: fill-meter 550ms cubic-bezier(.2,.75,.2,1) both; }
   :root:not(.reduce-motion) .buddy-face i { transform-origin: center; animation: buddy-blink 3.4s ease-in-out 3; }
   :root:not(.reduce-motion) .feedback-pop { animation: feedback-in 300ms cubic-bezier(.16,.95,.4,1.04) both; }
@@ -117,22 +100,21 @@
   :root:not(.reduce-motion) .confetti { display: block; }
   :root:not(.reduce-motion) .confetti i { animation: confetti-out 760ms cubic-bezier(.15,.62,.35,1) both; }
   :root:not(.reduce-motion) .confetti + .victory { animation: buddy-pop 570ms cubic-bezier(.22,.72,.33,1) both; }
-  :root:not(.reduce-motion) .quick-card, :root:not(.reduce-motion) .course-row, :root:not(.reduce-motion) .lesson-link, :root:not(.reduce-motion) .button, :root:not(.reduce-motion) .sound, :root:not(.reduce-motion) .choice { transition: transform 170ms ease-out, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+  :root:not(.reduce-motion) .quick-card, :root:not(.reduce-motion) .lesson-link, :root:not(.reduce-motion) .button, :root:not(.reduce-motion) .sound, :root:not(.reduce-motion) .choice { transition: transform 170ms ease-out, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
   :root:not(.reduce-motion) .button:active, :root:not(.reduce-motion) .sound:active, :root:not(.reduce-motion) .choice:not(:disabled):active { transform: scale(.97); }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .quick-card:hover, :root:not(.reduce-motion) .course-row:hover, :root:not(.reduce-motion) .lesson-link:hover { transform: translateY(-3px); box-shadow: 0 7px 18px #4a2e7415; }
+  :root:not(.reduce-motion) .quick-card:hover, :root:not(.reduce-motion) .lesson-link:hover { transform: translateY(-3px); box-shadow: 0 7px 18px #4a2e7415; }
 }
 
 @keyframes scene-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes hero-sway {
-  0%, 100% { transform: rotate(0); }
-  44% { transform: translateY(-4px) rotate(-1.8deg); }
-  70% { transform: translateY(-3px) rotate(1.1deg); }
+@keyframes illustration-in {
+  from { transform: scale(1.035); }
+  to { transform: scale(1); }
 }
 @keyframes twinkle {
   0%, 100% { opacity: .82; transform: scale(1) rotate(0); }

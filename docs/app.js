@@ -89,9 +89,6 @@ function streak() {
 
 const lessonById = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const countCompleted = course => course.lessons.filter(lesson => state.completed[lesson.id]).length;
-const nextLesson = () => lessons.find(lesson => lesson.id === state.active?.id)
-  || lessons.find(lesson => state.drafts[lesson.id]?.step)
-  || everyday.flatMap(course => course.lessons).find(lesson => !state.completed[lesson.id]);
 const allCards = () => Object.entries(state.cards).flatMap(([id, status]) => {
   const [lessonId, index] = id.split(':');
   const lesson = lessonById.get(lessonId);
@@ -111,7 +108,7 @@ const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ 
 }).join('')}</div>`;
 
 function navigation(active) {
-  return [['home', 'Today', 'home'], ['courses', 'Courses', 'book'], ['tools', 'Tools', 'tools'], ['review', 'Review', 'cards'], ['progress', 'Progress', 'chart']]
+  return [['home', 'Today', 'home'], ['courses', 'Lessons', 'book'], ['tools', 'Tools', 'tools'], ['review', 'Review', 'cards'], ['progress', 'Progress', 'chart']]
     .map(([id, label, image]) => `<a class="nav-link" href="#${id}"${active === id ? ' aria-current="page"' : ''}>${icon(image)}${label}</a>`).join('');
 }
 
@@ -124,68 +121,65 @@ function chrome(active) {
   document.querySelector('#header').innerHTML = `<div class="header-inner">
     <a class="brand" href="#home" aria-label="Habla home"><span class="brand-mark">${icon('logo')}</span>Habla</a>
     <nav class="desktop-nav" aria-label="Main navigation">${navigation(active)}</nav>
-    <a class="streak" href="#progress" aria-label="${days} day streak, view progress">${icon('fire')}${days} day${days === 1 ? '' : 's'}</a>
+    <a class="streak" href="#progress" aria-label="${days ? `${days} day streak, view progress` : 'View your progress'}">${icon(days ? 'fire' : 'chart')}${days ? `${days} day${days === 1 ? '' : 's'}` : 'My progress'}</a>
   </div>`;
   document.querySelector('#mobile-nav').innerHTML = navigation(active);
-}
-
-function courseRow(course) {
-  return `<a class="card course-row" href="${levelUrl(course.level)}">
-    <span class="level-chip ${course.theme}">${course.level}</span>
-    <div><h3>${course.name}</h3><small>${course.description}</small></div>
-    <span class="course-count">${countCompleted(course)}/${course.lessons.length} done</span>
-  </a>`;
 }
 
 function quickCard(url, image, theme, title, description) {
   return `<a class="card quick-card" href="${url}">${tile(image, theme)}<strong>${title}</strong><p class="muted">${description}</p></a>`;
 }
 
+function homePractice(today) {
+  const inProgress = lessonById.get(state.active?.step ? state.active.id : '');
+  if (inProgress && !today.done) {
+    return {
+      title: inProgress.title, detail: inProgress.goal, label: 'Keep going', url: lessonUrl(inProgress),
+      status: inProgress.id === today.task.id ? '' : 'Continue your lesson'
+    };
+  }
+  const task = today.task;
+  if (today.done) {
+    return { title: 'You did it today!', detail: 'Your next practice will be ready tomorrow.', label: 'See your plan', url: '#plan' };
+  }
+  if (task.lesson) {
+    return { title: task.title, detail: task.detail, label: state.drafts[task.id]?.step ? 'Keep going' : 'Start learning', url: task.url };
+  }
+  if (task.id === 'checkpoint') {
+    return { title: task.title, detail: 'Say a few phrases out loud to see what you remember.', label: 'Open the checkpoint', url: '#plan' };
+  }
+  return { title: task.title, detail: 'Take a few minutes to practice what you’ve learned.', label: 'Start practice', url: task.url };
+}
+
 function dashboard() {
   const today = todaysPlan();
-  const plannedLesson = !today.done && today.task.lesson && !state.completed[today.task.id] ? lessons.find(item => item.id === today.task.id) : null;
-  const practiceDay = !state.active && !today.done && !today.task.lesson;
-  const lesson = practiceDay ? null : state.active ? nextLesson() : plannedLesson || nextLesson();
-  const course = courses.find(item => item.level === lesson?.level);
+  const practice = homePractice(today);
   const due = dueCards().length;
-  return `<div class="page">
-    <div class="welcome"><div>
-      <h1><span lang="es" class="accent">¡Hola!</span> Ready to learn?</h1>
-      <p>Ten minutes of Spanish for everyday life and the pharmacy counter.</p>
-    </div></div>
-    <div class="dashboard-grid"><div class="dashboard-main">
-      <section class="hero" aria-labelledby="featured-lesson">
-        <div class="hero-art" aria-hidden="true"><img src="hero.webp" alt="" width="850" height="581" fetchpriority="high"><span class="hero-twinkle one">${icon('sparkle')}</span><span class="hero-twinkle two">${icon('sparkle')}</span><span class="hero-twinkle three">${icon('sparkle')}</span></div>
-        <div class="hero-copy"><div class="hero-meta"><span>${icon('clock')} 10 min</span>${course ? `<span>${icon('book')} ${course.name}</span>` : '<span>Everyday Spanish</span>'}</div>
-          <h2 id="featured-lesson">${practiceDay ? today.task.title : lesson ? lesson.title : 'Keep your Spanish fresh'}</h2>
-          <p class="muted">${practiceDay ? 'Your ten-minute practice for today.' : lesson ? lesson.goal : 'Review phrases and practice saying them from memory.'}</p>
-          ${actionLink(`${icon('play')}${practiceDay ? 'Open practice' : !lesson ? 'Review phrases' : state.drafts[lesson.id]?.step ? 'Resume lesson' : 'Start lesson'}`, practiceDay ? today.task.url || '#plan' : lesson ? lessonUrl(lesson) : '#review')}
+  return `<div class="page today-page">
+    <section class="today-hero" aria-labelledby="today-greeting">
+      <div class="today-art">
+        <img src="sofia.webp" width="1000" height="500" alt="" fetchpriority="high">
+        <span class="today-sparkle" aria-hidden="true">${icon('sparkle')}</span>
+      </div>
+      <div class="today-copy">
+        <h1 id="today-greeting"><span lang="es">¡Hola!</span> I’m Sofía.</h1>
+        <div class="today-time">${icon(today.done ? 'check' : 'clock')} ${today.done ? 'Practice complete' : practice.status || 'Today’s practice · 10 min'}</div>
+        <h2>${escape(practice.title)}</h2>
+        <p>${escape(practice.detail)}</p>
+        <div class="today-actions">
+          ${actionLink(`${icon(today.done ? 'calendar' : 'play')}${practice.label}`, practice.url)}
+          ${!today.done && practice.url !== '#plan' ? '<a class="text-link" href="#plan">Open today’s plan</a>' : ''}
         </div>
-      </section>
-      <section class="block" aria-labelledby="quick-practice">
-        <div class="block-title"><h2 id="quick-practice">Quick practice</h2></div>
-        <div class="quick-grid">
-          ${quickCard(levelUrl('Rx'), 'kit', 'mint', 'Pharmacy Spanish', 'Pickup, insurance & more')}
-          ${quickCard('#review', 'cards', 'purple', 'Flashcards', due ? `${due} ready for review` : 'Recall what you learned')}
-          ${quickCard('#phrases', 'talk', 'peach', 'Phrasebook', 'Find and hear work phrases')}
-        </div>
-      </section>
-      <section class="block" aria-labelledby="learning-path">
-        <div class="block-title"><h2 id="learning-path">Your learning path</h2><a class="text-link" href="#courses">All courses</a></div>
-        <div class="course-list">${everyday.map(courseRow).join('')}</div>
-      </section>
-    </div><aside class="dashboard-aside">
-      <section class="card side-card daily-card"><div class="side-head">${tile('calendar', 'purple')}<h2>Daily plan</h2></div>
-        <p class="daily-task">${today.done ? 'Practice complete' : escape(today.task.title)}</p>
-        <p class="muted">${today.done ? 'Come back tomorrow for the next day.' : `Day ${today.number} · 10 minutes`}</p>
-        <a class="text-link" href="#plan">${today.done ? 'See your plan' : 'Open today’s plan'}</a>
-      </section>
-      <section class="card side-card work-card"><div class="side-head">${tile('kit', 'mint')}<h2>Spanish at work</h2></div>
-        <p>Start with a greeting and learn how to offer language help at the counter.</p>
-        <a class="text-link" href="${lessonUrl(pharmacy.lessons[0])}">Try the first work lesson</a>
-        <a class="text-link" href="research.html">Read the study guide</a>
-      </section>
-    </aside></div>
+      </div>
+    </section>
+    <section class="block today-shortcuts" aria-labelledby="quick-practice">
+      <div class="block-title"><h2 id="quick-practice">What else would you like to practice?</h2></div>
+      <div class="quick-grid">
+        ${quickCard(levelUrl('Rx'), 'kit', 'mint', 'Pharmacy Spanish', 'Practice for the counter')}
+        ${quickCard('#review', 'cards', 'purple', 'Flashcards', due ? `${due} ready to review` : 'See what you remember')}
+        ${quickCard('#phrases', 'talk', 'peach', 'Phrasebook', 'Look up a work phrase')}
+      </div>
+    </section>
   </div>`;
 }
 
@@ -319,11 +313,14 @@ async function openWordDetails(details) {
 
 function learnPanel(lesson) {
   const dialogue = dialogues[lesson.id];
-  return `<div class="eyebrow">Learn · about 4 minutes</div>
+  return `<div class="eyebrow">About 4 minutes</div>
     <h1>${lesson.title}</h1><p class="muted">${lesson.goal}</p>
-    <p class="lesson-note">${escape(lesson.note)}</p>
-    <div class="listen-title"><div><h2>Listen and repeat</h2><p class="muted step-summary">Play each phrase. Say it out loud twice, then try it without looking.</p></div>${buddy('listening')}</div>
+    <div class="coach-tip">
+      <div class="coach-portrait" aria-hidden="true"></div>
+      <div><h2>Say it with me</h2><p>Tap the speaker. Then say the phrase out loud.</p></div>
+    </div>
     <div class="phrases">${lesson.pairs.map(phrase).join('')}</div>
+    <details class="lesson-tip"><summary class="text-link">Sofía’s lesson tip</summary><p class="lesson-note">${escape(lesson.note)}</p></details>
     ${dialogue ? `<details class="section-gap"><summary class="text-link">${lesson.level === 'C1' || lesson.level === 'C2' ? 'Read a longer example' : 'Hear a short conversation'}</summary><div class="phrases">${dialogue.map(phrase).join('')}</div></details>` : ''}
     <div class="session-actions">${textButton('Start practice', 'lesson-practice')}</div>`;
 }
@@ -366,7 +363,7 @@ function practicePanel(lesson) {
       const status = !result ? '' : pair[0] === es ? 'answer-right' : quiz.choice === index ? 'answer-wrong' : '';
       return `<button type="button" class="choice ${status}" data-choice="${index}" ${result ? 'disabled' : ''}>${translate ? spanish(pair[0]) : escape(pair[1])}</button>`;
     }).join('')}</div>`}
-    ${result ? `<div class="feedback${result.correct ? '' : ' try'}" role="status" tabindex="-1">${buddy(result.correct ? 'cheering' : 'encouraging')}<div><strong>${result.correct ? `<span lang="es">${encouragement[quiz.index]}</span>` : 'Try saying it with me.'}</strong><p>${spanish(es)} · ${escape(en)}</p>${result.accentHint ? accentFeedback(result.typed, es) : ''}</div>${sound(es, 'Play the answer')}</div>
+    ${result ? `<div class="feedback${result.correct ? '' : ' try'}" role="status" tabindex="-1">${buddy(result.correct ? 'cheering' : 'encouraging')}<div><strong>${result.correct ? `<span lang="es">${encouragement[quiz.index]}</span>` : result.typed || quiz.choice !== null ? 'Almost. Say this one out loud.' : 'Here’s how you say it.'}</strong><p>${spanish(es)} · ${escape(en)}</p>${result.accentHint ? accentFeedback(result.typed, es) : ''}</div>${sound(es, 'Play the answer')}</div>
       <div class="session-actions">${textButton(quiz.index + 1 === quiz.questions.length ? 'Use it in a scenario' : 'Next question', 'next-question')}</div>` : ''}`;
 }
 
@@ -387,7 +384,9 @@ function lessonPage(lesson) {
   }
   const step = state.active.step;
   return `<div class="page lesson-page">
-    <div class="lesson-top"><a class="back" href="${levelUrl(lesson.level)}">${icon('back')} Save and exit</a><span class="eyebrow">${states[step]} · ${step + 1} of 3</span>${meter(step + 1, states.length, 'Lesson steps')}</div>
+    <div class="lesson-top"><a class="back" href="${levelUrl(lesson.level)}">${icon('back')} Save and exit</a>
+      <ol class="lesson-steps" aria-label="Lesson steps">${states.map((label, index) => `<li${step === index ? ' aria-current="step"' : ''}><span aria-hidden="true">${index < step ? icon('check') : index + 1}</span>${label}</li>`).join('')}</ol>
+    </div>
     <section class="card session">${[learnPanel, practicePanel, usePanel][step](lesson)}</section>
   </div>`;
 }
@@ -423,8 +422,8 @@ function donePage(lesson) {
   const today = todaysPlan();
   const isPlanned = today.done && today.task.id === lesson.id;
   return `<div class="page lesson-page"><section class="card session result">
-    <div class="celebration">${celebrationId === lesson.id ? confetti() : ''}${buddy('victory')}</div><div class="eyebrow">${escape(lesson.title)}</div><h1>¡Muy bien! Lesson complete.</h1>
-    <p class="muted">Your phrase cards are saved. Phrases you missed are ready to review today.</p>
+    <div class="celebration">${celebrationId === lesson.id ? confetti() : ''}${buddy('victory')}</div><div class="eyebrow">${escape(lesson.title)}</div><h1><span lang="es">¡Muy bien!</span> You finished!</h1>
+    <p class="muted">I saved these phrases for you in Flashcards. Come back anytime to practice them.</p>
     <div class="session-actions">${actionLink('Back to Today', '#home', 'secondary')}${isPlanned ? actionLink('View completed plan', '#plan') : next ? actionLink('Next lesson', lessonUrl(next)) : actionLink('See courses', '#courses')}</div>
   </section></div>`;
 }

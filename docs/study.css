@@ -1,5 +1,4 @@
 .daily-card { background: linear-gradient(152deg, #fff 52%, #f4eeff); border-color: #e5dbf9; }
-.side-card .daily-task { color: var(--ink); font: 800 1.01rem var(--heading); letter-spacing: -.032em; margin-top: 0; }
 .daily-card .text-link { min-height: 44px; }
 .plan-today { border-color: #ded1f8; background: linear-gradient(145deg, #fff 50%, #f3ebfe); padding: clamp(16px, 4vw, 26px); }
 .plan-today h2 { font-size: clamp(1.3rem, 4.5vw, 2rem); margin: 3px 0 7px; }
@@ -72,9 +71,6 @@
 
 @media (max-width: 730px) {
   .mobile-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .dashboard-aside { order: 2; }
-  .dashboard-main .block { order: 3; }
-  .dashboard-main .block:last-child { order: 4; }
   .tool-grid, .method-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sound-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
