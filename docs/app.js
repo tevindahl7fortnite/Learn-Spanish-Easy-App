@@ -1,3 +1,4 @@
+import { spanishAudio } from './spanish-audio.js';
 import { dialogues } from './lesson-dialogues.js';
 import { courses, everyday, lessons, pharmacy } from './curriculum.js';
 import { alphabet, months, weekdays, englishMonths, englishWeekdays, numberGroups, numberInSpanish, wordTypes, verbTables, subjects, studyWeeks, weekMethods, skillChecks, methodGuide, drillTracks, writingPrompts, readings } from './study-data.js';
@@ -35,7 +36,7 @@ let state = readState();
 let quiz = null;
 let review = null;
 let toastTimer;
-let utterance;
+let playback;
 let playingButton;
 let celebrationId;
 let drill = null;
@@ -632,7 +633,7 @@ function availableVoices() {
 }
 
 function voiceOptions() {
-  return `<option value="">Automatic Spanish voice</option>` + availableVoices().map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
+  return `<option value="">Sofía · Latin American Spanish</option>` + availableVoices().map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
 }
 
 function progressPage() {
@@ -650,7 +651,7 @@ function progressPage() {
       return `<span>${dayFormat.format(date)}<b class="${done ? 'done' : ''}" aria-label="${done ? 'Practiced' : 'No practice'}">${done ? icon('check') : '·'}</b></span>`;
     }).join('')}</div></section>
     <section class="card section-gap"><div class="settings"><div><label class="field-label" for="voice">Spanish audio voice</label><select id="voice">${voiceOptions()}</select></div>${sound('¡Hola! ¿Cómo está?', 'Test Spanish voice')}
-      <p class="muted">Available voices depend on your browser and device. Progress is saved on this device.</p></div></section>
+      <p class="muted">Sofía reads the lessons and practice phrases. Dates and custom numbers can use your device’s Spanish voice.</p></div></section>
     <section class="card section-gap"><label class="motion-setting" for="motion"><span><strong>Reduce animations</strong><small class="muted">Habla also follows your device’s reduced motion setting.</small></span><input id="motion" type="checkbox" ${state.motionOff ? 'checked' : ''}></label></section>
     <section class="card section-gap"><h2>Study guide</h2><p class="muted">See what to learn first for pharmacy work and how to build a practice routine.</p><a class="text-link" href="research.html">Read Astra’s research guide</a></section>
   </div>`;
@@ -675,6 +676,7 @@ function render(focus = false) {
   else if (page === 'progress') screen = progressPage();
   else { screen = dashboard(); active = 'home'; }
   chrome(active);
+  if (playback) stopPlayback();
   app.innerHTML = screen;
   celebrationId = null;
   if (focus) {
@@ -692,34 +694,67 @@ function showToast(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 5500);
 }
 
-function stopPlaybackIndicator(button = playingButton) {
-  button?.classList.remove('is-speaking');
-  if (button === playingButton) playingButton = null;
+function clearPlayback() {
+  playingButton?.classList.remove('is-speaking');
+  playingButton = null;
+  playback = null;
+}
+
+function stopPlayback() {
+  const previous = playback;
+  clearPlayback();
+  if (previous instanceof HTMLAudioElement) previous.pause();
+  else if (previous) globalThis.speechSynthesis?.cancel();
+}
+
+function playDeviceVoice(text, slow) {
+  const synth = globalThis.speechSynthesis;
+  if (!synth || !globalThis.SpeechSynthesisUtterance) {
+    clearPlayback();
+    showToast('This phrase couldn’t play. You can read the Spanish text instead.');
+    return;
+  }
+  const voices = availableVoices();
+  const latinAmerican = voices.filter(voice => /^es[-_](MX|US|419)$/i.test(voice.lang));
+  const voice = voices.find(item => item.voiceURI === state.voice)
+    || latinAmerican.find(item => /premium|enhanced|neural|natural/i.test(item.name))
+    || latinAmerican[0] || voices[0];
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = voice?.lang || 'es-MX';
+  if (voice) utterance.voice = voice;
+  utterance.rate = slow ? 0.72 : 0.92;
+  playback = utterance;
+  utterance.onend = () => { if (playback === utterance) clearPlayback(); };
+  utterance.onerror = event => {
+    if (playback !== utterance) return;
+    clearPlayback();
+    if (!['interrupted', 'canceled'].includes(event.error)) showToast('This device couldn’t play Spanish audio. Try another voice in Progress.');
+  };
+  synth.speak(utterance);
 }
 
 function speak(text, slow, button) {
-  if (!globalThis.speechSynthesis || !globalThis.SpeechSynthesisUtterance) {
-    showToast('Spanish audio is unavailable in this browser. You can read the phrase instead.');
-    return;
-  }
-  stopPlaybackIndicator();
-  speechSynthesis.cancel();
-  const voices = availableVoices();
-  utterance = new SpeechSynthesisUtterance(text);
-  const voice = voices.find(item => item.voiceURI === state.voice) || voices.find(item => /^es[-_]MX$/i.test(item.lang)) || voices[0];
-  utterance.lang = voice?.lang || 'es-MX';
-  if (voice) utterance.voice = voice;
-  utterance.rate = slow ? 0.68 : 0.9;
-  const playback = utterance;
+  stopPlayback();
   playingButton = button;
   button.classList.add('is-speaking');
-  utterance.onend = () => { if (playback === utterance) stopPlaybackIndicator(button); };
-  utterance.onerror = event => {
-    if (playback !== utterance) return;
-    stopPlaybackIndicator(button);
-    if (!['interrupted', 'canceled'].includes(event.error)) showToast('This device couldn’t play Spanish audio. Try another voice in Progress or use the text.');
-  };
-  speechSynthesis.speak(utterance);
+  // Preserve a device voice the learner selected explicitly.
+  const hasPreference = state.voice && availableVoices().some(voice => voice.voiceURI === state.voice);
+  const key = Object.hasOwn(spanishAudio, text) && spanishAudio[text];
+  if (!key || hasPreference) {
+    playDeviceVoice(text, slow);
+    return;
+  }
+
+  // Start playback inside the tap handler so Safari allows audio.
+  const clip = new Audio(new URL(`./audio/${key}.mp3`, import.meta.url));
+  playback = clip;
+  clip.defaultPlaybackRate = slow ? 0.76 : 1;
+  clip.playbackRate = clip.defaultPlaybackRate;
+  clip.preservesPitch = true;
+  clip.onended = () => { if (playback === clip) clearPlayback(); };
+  const fallback = () => { if (playback === clip) playDeviceVoice(text, slow); };
+  clip.onerror = fallback;
+  clip.play().catch(fallback);
 }
 
 function showAnswer(choice, typed = null) {
@@ -876,7 +911,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveP
 
 app.addEventListener('change', event => {
   if (['answer', 'drill-input'].includes(event.target.id)) savePendingText();
-  if (event.target.id === 'voice') { state.voice = event.target.value; save(); }
+  if (event.target.id === 'voice') { stopPlayback(); state.voice = event.target.value; save(); }
   if (event.target.id === 'motion') {
     state.motionOff = event.target.checked;
     document.documentElement.classList.toggle('reduce-motion', state.motionOff);
@@ -890,8 +925,7 @@ window.addEventListener('hashchange', () => {
   if (page !== 'review') review = null;
   if (page !== 'tools' || id !== drill?.topic) drill = null;
   if (page !== 'lesson' || id !== state.active?.id) quiz = null;
-  stopPlaybackIndicator();
-  globalThis.speechSynthesis?.cancel();
+  stopPlayback();
   render(true);
 });
 
