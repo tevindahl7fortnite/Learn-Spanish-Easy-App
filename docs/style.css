@@ -177,8 +177,10 @@ p { line-height: 1.55; }
 .activity span { display: grid; justify-items: center; gap: 5px; color: var(--muted); font-size: .82rem; }
 .activity b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #f1edfa; color: #625379; }
 .activity b.done { background: #ddf5e7; color: #17734a; }
-.settings { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 9px 12px; }
-.settings p { grid-column: 1/-1; font-size: .9rem; }
+.voice-settings h2 { font-size: 1.2rem; }
+.voice-feature { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+.voice-feature strong { font-size: 1.08rem; }
+.voice-picker { margin-top: 16px; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 38px); text-align: center; z-index: 10; color: white; background: #2d2348; border-radius: 12px; padding: 10px 15px; font-weight: 700; }
 .empty-card { padding: 27px; }
 .empty-card h2 { margin-bottom: 8px; }

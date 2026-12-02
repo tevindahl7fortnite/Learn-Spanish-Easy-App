@@ -262,10 +262,11 @@ function sound(text, label = 'Play Spanish audio') {
   return `<button type="button" class="sound" data-speak="${escape(text)}" aria-label="${label}" title="${label}">${icon('volume')}<span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
 }
 
-function soundControls(text) {
+function soundControls(text, { label = 'Play audio', preview = false } = {}) {
+  const playback = `data-speak="${escape(text)}"${preview ? ' data-voice-preview' : ''}`;
   return `<div class="audio-actions">
-    <button type="button" class="button secondary" data-speak="${escape(text)}">${icon('volume')} Play audio</button>
-    <button type="button" class="button ghost" data-speak="${escape(text)}" data-slow>Play slowly</button>
+    <button type="button" class="button secondary" ${playback}>${icon('volume')} ${label}</button>
+    <button type="button" class="button ghost" ${playback} data-slow>Play slowly</button>
   </div>`;
 }
 
@@ -632,15 +633,32 @@ function availableVoices() {
   return globalThis.speechSynthesis?.getVoices().filter(voice => /^es(?:[-_]|$)/i.test(voice.lang)) || [];
 }
 
-function voiceOptions() {
-  return `<option value="">Sofía · Mexican Spanish</option>` + availableVoices().map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
+function voiceOptions(voices) {
+  return `<option value="">Sofía · Mexican Spanish</option>` + voices.map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
+}
+
+function voiceSettings() {
+  const voices = availableVoices();
+  return `<section class="card voice-settings" aria-labelledby="voice-heading">
+    <h2 id="voice-heading">Spanish audio voice</h2>
+    <div class="voice-feature">
+      <div class="coach-portrait" aria-hidden="true"></div>
+      <div><strong>Sofía</strong><p class="muted">Mexican Spanish</p></div>
+    </div>
+    ${soundControls('¡Hola! ¿Cómo está?', { label: 'Hear Sofía', preview: true })}
+    <div class="voice-picker" id="voice-picker"${voices.length ? '' : ' hidden'}>
+      <label class="field-label" for="voice">Voice for lessons</label>
+      <select id="voice">${voiceOptions(voices)}</select>
+    </div>
+  </section>`;
 }
 
 function progressPage() {
   const total = courses.reduce((sum, course) => sum + countCompleted(course), 0);
   const dayFormat = new Intl.DateTimeFormat('en', { weekday: 'short' });
   return `<div class="page content-width">${pageHeading('Your progress', 'See what you’ve practiced and what to pick up next.')}
-    <div class="stats-grid">
+    ${voiceSettings()}
+    <div class="stats-grid section-gap">
       <div class="card stat"><strong>${total}</strong><span>of ${lessons.length} lessons complete</span></div>
       <div class="card stat"><strong>${streak()}</strong><span>day streak</span></div>
       <div class="card stat"><strong>${dueCards().length}</strong><span>flashcards due</span></div>
@@ -650,8 +668,6 @@ function progressPage() {
       const done = state.activity[dateKey(date)];
       return `<span>${dayFormat.format(date)}<b class="${done ? 'done' : ''}" aria-label="${done ? 'Practiced' : 'No practice'}">${done ? icon('check') : '·'}</b></span>`;
     }).join('')}</div></section>
-    <section class="card section-gap"><div class="settings"><div><label class="field-label" for="voice">Spanish audio voice</label><select id="voice">${voiceOptions()}</select></div>${sound('¡Hola! ¿Cómo está?', 'Test Spanish voice')}
-      <p class="muted">Sofía reads the lessons and practice phrases. Dates and custom numbers can use your device’s Spanish voice.</p></div></section>
     <section class="card section-gap"><label class="motion-setting" for="motion"><span><strong>Reduce animations</strong><small class="muted">Habla also follows your device’s reduced motion setting.</small></span><input id="motion" type="checkbox" ${state.motionOff ? 'checked' : ''}></label></section>
     <section class="card section-gap"><h2>Study guide</h2><p class="muted">See what to learn first for pharmacy work and how to build a practice routine.</p><a class="text-link" href="research.html">Read Astra’s research guide</a></section>
   </div>`;
@@ -735,14 +751,23 @@ function playDeviceVoice(text, slow) {
 }
 
 function speak(text, slow, button) {
+  const preview = 'voicePreview' in button.dataset;
   stopPlayback();
   playingButton = button;
   button.classList.add('is-speaking');
   // Preserve a device voice the learner selected explicitly.
-  const hasPreference = state.voice && availableVoices().some(voice => voice.voiceURI === state.voice);
+  const hasPreference = !preview && state.voice && availableVoices().some(voice => voice.voiceURI === state.voice);
   const key = Object.hasOwn(spanishAudio, text) && spanishAudio[text];
+  const useFallback = () => {
+    if (preview) {
+      clearPlayback();
+      showToast('Sofía’s audio couldn’t load. Tap to try again.');
+    } else {
+      playDeviceVoice(text, slow);
+    }
+  };
   if (!key || hasPreference) {
-    playDeviceVoice(text, slow);
+    useFallback();
     return;
   }
 
@@ -753,7 +778,7 @@ function speak(text, slow, button) {
   clip.playbackRate = clip.defaultPlaybackRate;
   clip.preservesPitch = true;
   clip.onended = () => { if (playback === clip) clearPlayback(); };
-  const fallback = () => { if (playback === clip) playDeviceVoice(text, slow); };
+  const fallback = () => { if (playback === clip) useFallback(); };
   clip.onerror = fallback;
   clip.play().catch(fallback);
 }
@@ -932,7 +957,10 @@ window.addEventListener('hashchange', () => {
 
 globalThis.speechSynthesis?.addEventListener('voiceschanged', () => {
   const select = document.querySelector('#voice');
-  if (select) select.innerHTML = voiceOptions();
+  if (!select) return;
+  const voices = availableVoices();
+  select.innerHTML = voiceOptions(voices);
+  document.querySelector('#voice-picker').hidden = !voices.length;
 });
 
 document.documentElement.classList.toggle('reduce-motion', state.motionOff);
