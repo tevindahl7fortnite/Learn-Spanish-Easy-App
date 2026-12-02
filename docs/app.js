@@ -633,7 +633,7 @@ function availableVoices() {
 }
 
 function voiceOptions() {
-  return `<option value="">Sofía · Latin American Spanish</option>` + availableVoices().map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
+  return `<option value="">Sofía · Mexican Spanish</option>` + availableVoices().map(voice => `<option value="${escape(voice.voiceURI)}"${state.voice === voice.voiceURI ? ' selected' : ''}>${escape(`${voice.name} (${voice.lang})`)}</option>`).join('');
 }
 
 function progressPage() {
@@ -715,14 +715,15 @@ function playDeviceVoice(text, slow) {
     return;
   }
   const voices = availableVoices();
-  const latinAmerican = voices.filter(voice => /^es[-_](MX|US|419)$/i.test(voice.lang));
+  const mexican = voices.filter(voice => /^es[-_]MX$/i.test(voice.lang));
+  const latinAmerican = voices.filter(voice => /^es[-_](US|419)$/i.test(voice.lang));
   const voice = voices.find(item => item.voiceURI === state.voice)
-    || latinAmerican.find(item => /premium|enhanced|neural|natural/i.test(item.name))
-    || latinAmerican[0] || voices[0];
+    || mexican.find(item => /premium|enhanced|neural|natural/i.test(item.name))
+    || mexican[0] || latinAmerican[0] || voices[0];
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = voice?.lang || 'es-MX';
   if (voice) utterance.voice = voice;
-  utterance.rate = slow ? 0.72 : 0.92;
+  utterance.rate = slow ? 0.7 : 0.85;
   playback = utterance;
   utterance.onend = () => { if (playback === utterance) clearPlayback(); };
   utterance.onerror = event => {
@@ -746,7 +747,7 @@ function speak(text, slow, button) {
   }
 
   // Start playback inside the tap handler so Safari allows audio.
-  const clip = new Audio(new URL(`./audio/${key}.mp3`, import.meta.url));
+  const clip = new Audio(new URL(`./audio-mx/${key}.mp3`, import.meta.url));
   playback = clip;
   clip.defaultPlaybackRate = slow ? 0.76 : 1;
   clip.playbackRate = clip.defaultPlaybackRate;

@@ -3,8 +3,8 @@
 Install piper-tts==1.8.0 and lameenc==1.8.1, then run:
     python scripts/build-spanish-audio.py MODEL_DIRECTORY
 
-MODEL_DIRECTORY contains es_AR-daniela-medium.onnx and its .onnx.json config:
-https://huggingface.co/mathigatti/piper-es_AR-daniela-medium
+MODEL_DIRECTORY contains es_MX-laura-high.onnx and its .onnx.json config:
+https://huggingface.co/HirCoir/Piper-TTS-Laura
 """
 
 import hashlib
@@ -16,12 +16,13 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import lameenc
+import numpy as np
 import onnxruntime as ort
 from piper import PiperVoice, SynthesisConfig
 from piper.config import PiperConfig
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIO_DIR = ROOT / "docs" / "audio"
+AUDIO_DIR = ROOT / "docs" / "audio-mx"
 SCRIPT = """
 import { lessons } from './docs/curriculum.js';
 import { dialogues } from './docs/lesson-dialogues.js';
@@ -65,13 +66,28 @@ def render_clip(text):
     path = AUDIO_DIR / f"{key}.mp3"
     if not path.exists() or path.stat().st_size == 0:
         spoken = text if text.endswith((".", "!", "?", "…")) else text + "."
+        sample_rate = voice.config.sample_rate
+        config = SynthesisConfig(length_scale=1.32)
+        pause = np.zeros(round(sample_rate * 0.17), dtype=np.float32)
+        parts = []
+        for chunk in voice.synthesize(spoken, config):
+            if parts:
+                parts.append(pause)
+            parts.append(chunk.audio_float_array)
+        samples = np.concatenate(parts)
+        # Soften isolated peaks so quiet consonants can come up without clipping.
+        magnitude = np.abs(samples)
+        samples = np.sign(samples) * (np.minimum(magnitude, 0.27) + np.maximum(magnitude - 0.27, 0) / 5)
+        peak = np.max(np.abs(samples))
+        if peak:
+            rms = np.sqrt(np.mean(samples ** 2))
+            samples *= min(0.245 / rms, 0.86 / peak, 3.0)
+        pcm = (samples * 32767).astype("<i2")
         encoder = lameenc.Encoder()
-        encoder.set_in_sample_rate(voice.config.sample_rate)
+        encoder.set_in_sample_rate(sample_rate)
         encoder.set_channels(1)
-        encoder.set_bit_rate(48)
-        config = SynthesisConfig(length_scale=1.07)
-        chunks = [encoder.encode(chunk.audio_int16_bytes) for chunk in voice.synthesize(spoken, config)]
-        path.write_bytes(b"".join(chunks) + encoder.flush())
+        encoder.set_bit_rate(64)
+        path.write_bytes(encoder.encode(pcm.tobytes()) + encoder.flush())
     return text, key
 
 
@@ -82,7 +98,7 @@ def main(model_dir):
     )
     texts = json.loads(result.stdout)
     AUDIO_DIR.mkdir(exist_ok=True)
-    model_path = model_dir / "es_AR-daniela-medium.onnx"
+    model_path = model_dir / "es_MX-laura-high.onnx"
     workers = min(4, os.cpu_count() or 1)
     clips = {}
     with ProcessPoolExecutor(workers, initializer=load_voice, initargs=(model_path,)) as pool:
